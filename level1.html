@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>SDGs性別平權</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", sans-serif;
+      background: #e6f2ff;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.9);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .village {
+      margin-top: 80px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 30px;
+      padding: 30px;
+    }
+    .house {
+      width: 100px;
+      height: 100px;
+      background: peru;
+      border: 4px solid #5c3a00;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      color: white;
+      transition: transform 0.2s;
+    }
+    .house:hover {
+      transform: scale(1.1);
+      background: saddlebrown;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 400px;
+    }
+    .end-screen {
+      display: none;
+      text-align: center;
+      padding: 50px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #4caf50;
+      color: #fff;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #388e3c;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h2>SDGs性別平權</h2>
+    <div>答對題數：<span id="score">0</span></div>
+  </header>
+
+  <div class="village" id="village"></div>
+
+  <!-- 題目彈窗 -->
+  <div class="modal" id="quizModal">
+    <div class="modal-content">
+      <h3 id="question"></h3>
+      <div id="options"></div>
+      <button onclick="closeModal()">關閉</button>
+    </div>
+  </div>
+
+  <!-- 結束畫面 -->
+  <div class="end-screen" id="endScreen">
+    <h2 id="resultMsg"></h2>
+    <button id="retryBtn" onclick="location.reload()">重新挑戰</button>
+    <button id="nextBtn" onclick="location.href='level3.html'">前往下一關</button>
+  </div>
+
+  <script>
+    const questions = [
+      {q:"男女是否應享有同等受教育的權利？", options:["是","否"], answer:0},
+      {q:"女性在工作場所是否應與男性有相同的升遷機會？", options:["是","否"], answer:0},
+      {q:"家務與照顧責任應該由誰承擔？", options:["只有女性","男女共同分擔"], answer:1},
+      {q:"性別平權是否包含保障男性的權益？", options:["是","否"], answer:0},
+      {q:"是否應避免因性別而限制職業選擇？", options:["是","否"], answer:0},
+      {q:"女性在政治領域是否應有平等參與機會？", options:["是","否"], answer:0},
+      {q:"男性是否可以選擇成為家庭主夫？", options:["可以","不可以"], answer:0},
+      {q:"性別平權是否與SDGs永續發展目標有關？", options:["有關","無關"], answer:0},
+      {q:"是否應透過教育改變性別刻板印象？", options:["是","否"], answer:0},
+      {q:"性別平權是否有助於社會與經濟發展？", options:["是","否"], answer:0}
+    ];
+
+    let score = 0;
+    let answered = 0;
+    const village = document.getElementById("village");
+    const modal = document.getElementById("quizModal");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const scoreEl = document.getElementById("score");
+    const endScreen = document.getElementById("endScreen");
+    const resultMsg = document.getElementById("resultMsg");
+    const retryBtn = document.getElementById("retryBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    // 建立 10 間房子
+    questions.forEach((q, i) => {
+      const house = document.createElement("div");
+      house.className = "house";
+      house.textContent = "屋" + (i+1);
+      house.onclick = () => openQuestion(i, house);
+      village.appendChild(house);
+    });
+
+    function openQuestion(index, house) {
+      if (house.answered) return; // 防止重複作答
+      modal.style.display = "flex";
+      questionEl.textContent = questions[index].q;
+      optionsEl.innerHTML = "";
+      questions[index].options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (i === questions[index].answer) {
+            score++;
+            scoreEl.textContent = score;
+          }
+          answered++;
+          house.style.background = "#999"; // 標記已答
+          house.answered = true;
+          closeModal();
+          if (answered === questions.length) endGame();
+        };
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function closeModal() {
+      modal.style.display = "none";
+    }
+
+    function endGame() {
+      endScreen.style.display = "block";
+      if (score >= 8) {
+        resultMsg.textContent = `恭喜你！答對 ${score} 題，成功過關！`;
+        retryBtn.style.display = "none";
+        nextBtn.style.display = "inline-block";
+      } else {
+        resultMsg.textContent = `很可惜，只答對 ${score} 題，再試一次吧！`;
+        retryBtn.style.display = "inline-block";
+        nextBtn.style.display = "none";
+      }
+    }
+  </script>
+
+</body>
+</html>
